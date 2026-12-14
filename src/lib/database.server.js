@@ -1,4 +1,5 @@
 import pg from "pg";
+import supabaseCA from "./supabase-ca.server.js";
 import { resolveActor } from "./coop.server.js";
 
 const unpack = ({ body, id, created_date, updated_date }) => ({
@@ -83,10 +84,23 @@ export function repository(client) {
   return { entities: new Proxy({}, { get: (_, kind) => entity(kind) }) };
 }
 
-export async function withDatabase(email, run) {
+export function databaseClient() {
   if (!process.env.DATABASE_URL)
     throw new Error("Missing server database connection.");
-  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  const url = new URL(process.env.DATABASE_URL);
+  if (!url.hostname.endsWith(".pooler.supabase.com"))
+    return new pg.Client({ connectionString: url.href });
+  // pg replaces the entire ssl object when sslmode appears in the URI.
+  url.searchParams.delete("sslmode");
+  return new pg.Client({
+    connectionString: url.href,
+    connectionTimeoutMillis: 10000,
+    ssl: { ca: supabaseCA, rejectUnauthorized: true },
+  });
+}
+
+export async function withDatabase(email, run) {
+  const client = databaseClient();
   await client.connect();
   try {
     return await runTransaction(client, email, run);
