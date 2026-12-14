@@ -1,0 +1,66 @@
+{
+  "name": "RiceProduct",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Product name, e.g. Jasmine Rice 50kg"
+    },
+    "variety": {
+      "type": "string"
+    },
+    "sack_weight_kg": {
+      "type": "number"
+    },
+    "price_per_sack": {
+      "type": "number"
+    },
+    "stock_sacks": {
+      "type": "number",
+      "description": "Available sacks in the cooperative warehouse"
+    },
+    "low_stock_level": {
+      "type": "number"
+    },
+    "supplier": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

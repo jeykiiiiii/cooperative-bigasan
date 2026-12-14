@@ -1,0 +1,107 @@
+{
+  "name": "RiceTransfer",
+  "type": "object",
+  "properties": {
+    "ref_number": {
+      "type": "string"
+    },
+    "from_member_id": {
+      "type": "string"
+    },
+    "from_member_name": {
+      "type": "string"
+    },
+    "from_member_email": {
+      "type": "string"
+    },
+    "to_member_id": {
+      "type": "string"
+    },
+    "to_member_name": {
+      "type": "string"
+    },
+    "to_member_email": {
+      "type": "string"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "sack_weight_kg": {
+      "type": "number"
+    },
+    "quantity": {
+      "type": "number"
+    },
+    "note": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "rejected",
+        "cancelled"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ],
+      "default": "pending"
+    },
+    "completed_date": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "from_member_id",
+    "to_member_id",
+    "quantity"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.from_member_email": "{{user.email}}"
+        },
+        {
+          "data.to_member_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

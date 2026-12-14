@@ -1,0 +1,267 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+const STORAGE_KEY = "cbms_language";
+
+export const LANGUAGES = [
+  { code: "en", label: "English" },
+  { code: "fil", label: "Filipino" },
+];
+
+const dict = {
+  en: {
+    "app.name": "Cooperative Bigasan",
+    "app.tagline": "Rice distribution & passbook system",
+    "nav.dashboard": "Dashboard",
+    "nav.members": "Members",
+    "nav.inventory": "Main Inventory",
+    "nav.distribution": "Rice Distribution",
+    "nav.transfers": "Rice Transfers",
+    "nav.riceTransfers": "Rice Dispatch",
+    "nav.sales": "Sales",
+    "nav.salesRecord": "Sales Record",
+    "nav.cooperativeReports": "Cooperative Reports",
+    "nav.collections": "Collections",
+    "nav.remittanceManagement": "Remittance Management",
+    "nav.commissions": "Commissions",
+    "nav.passbook": "Digital Passbooks",
+    "nav.receipts": "Receipts",
+    "nav.reports": "Reports",
+    "nav.announcements": "Announcements",
+    "nav.audit": "Audit Logs",
+    "nav.settings": "Settings",
+    "nav.myInventory": "My Inventory",
+    "nav.myPassbook": "Digital Passbook",
+    "nav.recordSale": "Record a Sale",
+    "nav.transferRice": "Transfer Rice",
+    "nav.myPayments": "My Payments",
+    "nav.myQr": "My QR Code",
+    "nav.notifications": "Notifications",
+    "nav.scan": "Scan Member QR",
+    "nav.more": "More",
+    "nav.menu": "Menu",
+    "nav.signOut": "Sign out",
+    "common.save": "Save",
+    "common.cancel": "Cancel",
+    "common.confirm": "Confirm",
+    "common.submit": "Submit",
+    "common.search": "Search",
+    "common.add": "Add",
+    "common.total": "Total",
+    "common.status": "Status",
+    "common.date": "Date",
+    "common.amount": "Amount",
+    "common.quantity": "Quantity",
+    "common.member": "Member",
+    "common.product": "Rice variety",
+    "common.actions": "Actions",
+    "common.loading": "Loading…",
+    "common.none": "Nothing here yet",
+    "common.viewAll": "View all",
+    "common.print": "Print",
+    "common.download": "Download PDF",
+    "common.back": "Back",
+    "common.remarks": "Remarks",
+    "common.reference": "Reference",
+    "common.balance": "Balance",
+    "common.sacks": "sacks",
+    "common.sampleData": "Sample data — live records appear once the cooperative is set up",
+    "common.optional": "optional",
+    "status.pending": "Pending confirmation",
+    "status.completed": "Completed",
+    "status.rejected": "Rejected",
+    "status.cancelled": "Cancelled",
+    "status.active": "Active",
+    "status.inactive": "Inactive",
+    "status.unpaid": "Unpaid",
+    "status.partial": "Partially paid",
+    "status.paid": "Fully paid",
+    "status.not_remitted": "Not yet remitted",
+    "status.partially_remitted": "Partially remitted",
+    "status.fully_remitted": "Fully remitted",
+    "status.approved": "Approved",
+    "status.recorded": "For verification",
+    "status.verified": "Verified",
+    "dash.greeting": "Welcome back",
+    "dash.overview": "Cooperative overview",
+    "dash.myOverview": "My account at a glance",
+    "dash.totalStock": "Warehouse stock",
+    "dash.distributed": "Rice with members",
+    "dash.proceeds": "Sales proceeds",
+    "dash.outstanding": "Outstanding remittances",
+    "dash.members": "Active members",
+    "dash.commissionPayable": "Commission payable",
+    "dash.collections": "Collections received",
+    "dash.recentActivity": "Recent activity",
+    "dash.quickActions": "Quick actions",
+    "dash.needsAttention": "Needs attention",
+    "dash.monthlyDistribution": "Rice distribution by month",
+    "dash.myRice": "My rice on hand",
+    "dash.myToRemit": "Still to remit",
+    "dash.myCommission": "Commission earned",
+    "dash.mySales": "Sacks sold",
+    "dash.action.distribute": "Distribute rice",
+    "dash.action.collection": "Record collection",
+    "dash.action.member": "Register member",
+    "dash.action.stock": "Add stock",
+    "dash.action.sale": "Record a sale",
+    "dash.action.transfer": "Transfer rice",
+    "dash.action.passbook": "Open passbook",
+    "dash.action.qr": "My QR code",
+    "role.president": "President",
+    "role.vice_president": "Vice President",
+    "role.treasurer": "Treasurer",
+    "role.secretary": "Secretary",
+    "role.inventory_officer": "Inventory Officer",
+    "role.member": "Member",
+    "lang.label": "Language",
+  },
+  fil: {
+    "app.name": "Kooperatiba Bigasan",
+    "app.tagline": "Sistema ng pamamahagi ng bigas at talaan",
+    "nav.dashboard": "Dashboard",
+    "nav.members": "Mga Miyembro",
+    "nav.inventory": "Pangunahing Imbentaryo",
+    "nav.distribution": "Pamamahagi ng Bigas",
+    "nav.transfers": "Paglilipat ng Bigas",
+    "nav.riceTransfers": "Pagpapadala ng Bigas",
+    "nav.sales": "Mga Benta",
+    "nav.salesRecord": "Talaan ng Benta",
+    "nav.cooperativeReports": "Ulat ng Kooperatiba",
+    "nav.collections": "Koleksyon",
+    "nav.remittanceManagement": "Pamamahala ng Remitans",
+    "nav.commissions": "Komisyon",
+    "nav.passbook": "Mga Digital na Talaan",
+    "nav.receipts": "Mga Resibo",
+    "nav.reports": "Mga Ulat",
+    "nav.announcements": "Mga Anunsyo",
+    "nav.audit": "Talaan ng Audit",
+    "nav.settings": "Mga Setting",
+    "nav.myInventory": "Aking Imbentaryo",
+    "nav.myPassbook": "Digital na Talaan",
+    "nav.recordSale": "Itala ang Benta",
+    "nav.transferRice": "Maglipat ng Bigas",
+    "nav.myPayments": "Aking Bayad",
+    "nav.myQr": "Aking QR Code",
+    "nav.notifications": "Mga Abiso",
+    "nav.scan": "I-scan ang QR ng Miyembro",
+    "nav.more": "Iba pa",
+    "nav.menu": "Menu",
+    "nav.signOut": "Mag-sign out",
+    "common.save": "I-save",
+    "common.cancel": "Kanselahin",
+    "common.confirm": "Kumpirmahin",
+    "common.submit": "Isumite",
+    "common.search": "Maghanap",
+    "common.add": "Magdagdag",
+    "common.total": "Kabuuan",
+    "common.status": "Katayuan",
+    "common.date": "Petsa",
+    "common.amount": "Halaga",
+    "common.quantity": "Dami",
+    "common.member": "Miyembro",
+    "common.product": "Uri ng bigas",
+    "common.actions": "Aksyon",
+    "common.loading": "Naglo-load…",
+    "common.none": "Wala pang laman",
+    "common.viewAll": "Tingnan lahat",
+    "common.print": "I-print",
+    "common.download": "I-download ang PDF",
+    "common.back": "Bumalik",
+    "common.remarks": "Puna",
+    "common.reference": "Reperensya",
+    "common.balance": "Natitirang bayad",
+    "common.sacks": "sako",
+    "common.sampleData": "Halimbawang datos — lalabas ang totoong talaan kapag naayos na ang kooperatiba",
+    "common.optional": "opsyonal",
+    "status.pending": "Naghihintay ng kumpirmasyon",
+    "status.completed": "Tapos na",
+    "status.rejected": "Tinanggihan",
+    "status.cancelled": "Kinansela",
+    "status.active": "Aktibo",
+    "status.inactive": "Hindi aktibo",
+    "status.unpaid": "Hindi pa bayad",
+    "status.partial": "Bahagyang bayad",
+    "status.paid": "Bayad na",
+    "status.not_remitted": "Hindi pa naisasauli",
+    "status.partially_remitted": "Bahagyang naisasauli",
+    "status.fully_remitted": "Naisauli na",
+    "status.approved": "Aprubado",
+    "status.recorded": "Para sa beripikasyon",
+    "status.verified": "Beripikado",
+    "dash.greeting": "Maligayang pagbabalik",
+    "dash.overview": "Pangkalahatang tingin sa kooperatiba",
+    "dash.myOverview": "Ang aking account sa isang tingin",
+    "dash.totalStock": "Stock sa bodega",
+    "dash.distributed": "Bigas sa mga miyembro",
+    "dash.proceeds": "Kita sa benta",
+    "dash.outstanding": "Natitirang isasauli",
+    "dash.members": "Aktibong miyembro",
+    "dash.commissionPayable": "Komisyong babayaran",
+    "dash.collections": "Nakolektang bayad",
+    "dash.recentActivity": "Mga bagong transaksyon",
+    "dash.quickActions": "Mabilis na aksyon",
+    "dash.needsAttention": "Kailangan ng pansin",
+    "dash.monthlyDistribution": "Pamamahagi ng bigas kada buwan",
+    "dash.myRice": "Aking bigas",
+    "dash.myToRemit": "Isasauli pa",
+    "dash.myCommission": "Kinita na komisyon",
+    "dash.mySales": "Naibentang sako",
+    "dash.action.distribute": "Mamahagi ng bigas",
+    "dash.action.collection": "Itala ang koleksyon",
+    "dash.action.member": "Magrehistro ng miyembro",
+    "dash.action.stock": "Magdagdag ng stock",
+    "dash.action.sale": "Itala ang benta",
+    "dash.action.transfer": "Maglipat ng bigas",
+    "dash.action.passbook": "Buksan ang talaan",
+    "dash.action.qr": "Aking QR code",
+    "role.president": "Pangulo",
+    "role.vice_president": "Bise Presidente",
+    "role.treasurer": "Ingat-Yaman",
+    "role.secretary": "Kalihim",
+    "role.inventory_officer": "Tagapangasiwa ng Imbentaryo",
+    "role.member": "Miyembro",
+    "lang.label": "Wika",
+  },
+};
+
+const LanguageContext = createContext(null);
+
+export function LanguageProvider({ children }) {
+  const [lang, setLangState] = useState("en");
+
+  useEffect(() => {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored === "en" || stored === "fil") setLangState(stored);
+  }, []);
+
+  const setLang = useCallback((next) => {
+    setLangState(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+
+  const t = useCallback(
+    (key) => dict[lang]?.[key] ?? dict.en[key] ?? key,
+    [lang]
+  );
+
+  const value = useMemo(() => ({ lang, setLang, t }), [lang, setLang, t]);
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+}
+
+export function useT() {
+  const ctx = useContext(LanguageContext);
+  if (!ctx) return { lang: "en", setLang: () => {}, t: (k) => dict.en[k] ?? k };
+  return ctx;
+}
+
+export function readStoredLanguage() {
+  if (typeof window === "undefined") return "en";
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  return stored === "fil" ? "fil" : "en";
+}
+
+export { STORAGE_KEY as LANGUAGE_STORAGE_KEY };

@@ -1,0 +1,65 @@
+{
+  "name": "MemberInventory",
+  "type": "object",
+  "properties": {
+    "member_id": {
+      "type": "string"
+    },
+    "member_name": {
+      "type": "string"
+    },
+    "member_email": {
+      "type": "string"
+    },
+    "product_id": {
+      "type": "string"
+    },
+    "product_name": {
+      "type": "string"
+    },
+    "sack_weight_kg": {
+      "type": "number"
+    },
+    "qty_available": {
+      "type": "number",
+      "default": 0
+    },
+    "qty_reserved": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "member_id",
+    "product_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.member_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+export default function PageHeader({title,subtitle,actions,action,children}){return <header className="flex flex-wrap items-center justify-between gap-4"><div><h1 className="text-3xl">{title}</h1><p className="text-muted-foreground">{subtitle}</p></div>{actions||action||children}</header>}

@@ -1,0 +1,59 @@
+{
+  "name": "CooperativeSettings",
+  "type": "object",
+  "properties": {
+    "coop_name": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "contact_number": {
+      "type": "string"
+    },
+    "logo_url": {
+      "type": "string"
+    },
+    "receipt_footer": {
+      "type": "string"
+    },
+    "allow_commission_deduction": {
+      "type": "boolean",
+      "default": false
+    },
+    "default_language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "fil"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "en"
+    }
+  },
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
