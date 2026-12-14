@@ -49,7 +49,7 @@ async function memberByRecordId(sdk, recordId) {
 
 export const saveMember = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string().optional(),
       full_name: z.string().min(2).max(120),
@@ -130,7 +130,7 @@ export const saveMember = createServerFn({ method: "POST" })
 
 export const recordDelivery = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       product_id: z.string().optional(),
       new_product: z
@@ -208,7 +208,7 @@ export const recordDelivery = createServerFn({ method: "POST" })
 
 export const adjustStock = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       product_id: z.string(),
       type: z.enum(["adjustment", "damage"]),
@@ -263,7 +263,7 @@ export const adjustStock = createServerFn({ method: "POST" })
 
 export const distributeRice = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       member_record_id: z.string(),
       product_id: z.string(),
@@ -375,7 +375,7 @@ export const distributeRice = createServerFn({ method: "POST" })
 
 export const recordDistributionPayment = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       distribution_id: z.string(),
       amount: z.coerce.number().positive(),
@@ -443,7 +443,7 @@ export const recordDistributionPayment = createServerFn({ method: "POST" })
 
 export const recordSale = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       member_record_id: z.string().optional(),
       product_id: z.string(),
@@ -554,7 +554,7 @@ export const recordSale = createServerFn({ method: "POST" })
 
 export const createTransfer = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       to_member_record_id: z.string(),
       product_id: z.string(),
@@ -628,7 +628,7 @@ export const createTransfer = createServerFn({ method: "POST" })
 
 export const respondTransfer = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string(),
       action: z.enum(["confirm", "reject", "cancel"]),
@@ -728,7 +728,7 @@ export const respondTransfer = createServerFn({ method: "POST" })
 /** An officer records a transfer on behalf of two members; it waits for approval. */
 export const recordMemberTransfer = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       from_member_record_id: z.string(),
       to_member_record_id: z.string(),
@@ -816,7 +816,7 @@ export const recordMemberTransfer = createServerFn({ method: "POST" })
 
 export const recordRemittance = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       member_record_id: z.string(),
       amount: z.coerce.number().positive(),
@@ -870,7 +870,7 @@ export const recordRemittance = createServerFn({ method: "POST" })
 /** Logs money turned over to an officer without posting it to sales yet. */
 export const recordIncomingRemittance = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       member_record_id: z.string(),
       amount: z.coerce.number().positive(),
@@ -919,7 +919,7 @@ export const recordIncomingRemittance = createServerFn({ method: "POST" })
 /** The treasurer checks a logged remittance against the member's sales and posts it. */
 export const verifyRemittance = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({ id: z.string(), remarks: z.string().max(300).optional() }),
   )
   .handler(async ({ data, context }) => {
@@ -972,7 +972,7 @@ export const verifyRemittance = createServerFn({ method: "POST" })
 /** Removes a logged remittance that was never posted to any sale. */
 export const discardRemittance = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({ id: z.string(), reason: z.string().max(300).optional() }),
   )
   .handler(async ({ data, context }) => {
@@ -1013,7 +1013,7 @@ export const discardRemittance = createServerFn({ method: "POST" })
 
 export const saveCommissionPolicy = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string().optional(),
       name: z.string().min(2).max(120),
@@ -1066,7 +1066,7 @@ export const saveCommissionPolicy = createServerFn({ method: "POST" })
 
 export const approveCommission = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(z.object({ member_record_id: z.string() }))
+  .validator(z.object({ member_record_id: z.string() }))
   .handler(async ({ data, context }) => {
     const { db: sdk, actor } = context;
     requireModule(actor, "commissions");
@@ -1106,7 +1106,7 @@ export const approveCommission = createServerFn({ method: "POST" })
 
 export const payCommission = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       member_record_id: z.string(),
       method: z.enum(["cash", "gcash", "bank", "other"]),
@@ -1168,7 +1168,7 @@ export const payCommission = createServerFn({ method: "POST" })
 
 export const postAnnouncement = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       title: z.string().min(3).max(140),
       body: z.string().min(3).max(2000),
@@ -1211,7 +1211,7 @@ export const postAnnouncement = createServerFn({ method: "POST" })
 
 export const markNotificationsRead = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(z.object({ ids: z.array(z.string()).optional() }))
+  .validator(z.object({ ids: z.array(z.string()).optional() }))
   .handler(async ({ data, context }) => {
     const { db, actor } = context;
     const rows = await db.entities.Notification.filter({ read: false });
@@ -1229,7 +1229,7 @@ export const markNotificationsRead = createServerFn({ method: "POST" })
 
 export const saveSettings = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       id: z.string().optional(),
       coop_name: z.string().min(2).max(140),

@@ -14,7 +14,7 @@ export const getCoopBulletin = createServerFn({ method: "POST" })
 
 export const listRecords = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .inputValidator(
+  .validator(
     z.object({
       entity: z.enum([
         "Member",
